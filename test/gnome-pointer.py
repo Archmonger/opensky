@@ -417,7 +417,12 @@ class KeyboardTest(unittest.TestCase):
 
 class PlasmaTest(unittest.TestCase):
     def setUp(self):
-        env = patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": "KDE"})
+        self.config = tempfile.TemporaryDirectory()
+        self.addCleanup(self.config.cleanup)
+        env = patch.dict(
+            "os.environ",
+            {"XDG_CURRENT_DESKTOP": "KDE", "XDG_CONFIG_HOME": self.config.name},
+        )
         env.start()
         self.addCleanup(env.stop)
         self.time = 5.0
@@ -437,9 +442,14 @@ class PlasmaTest(unittest.TestCase):
         # No input for 100 ms before KWin said so at 5.0.
         self.assertAlmostEqual(self.idle(idle_since=5.0).seconds(0), 1.1)
         # A resume right after our own input is ours.
-        self.assertAlmostEqual(self.idle(input_at=5.0).seconds(4.9), 1.1)
+        self.time = 5.2
+        self.assertAlmostEqual(self.idle(input_at=5.0).seconds(4.9), 0.3)
         # A later one is the person's.
-        self.assertAlmostEqual(self.idle(input_at=5.0).seconds(4.0), 1.0)
+        self.time = 5.1
+        self.assertAlmostEqual(self.idle(input_at=5.07).seconds(4.8), 0.03)
+        # Busy long after our last event: someone kept typing.
+        self.time = 6.0
+        self.assertAlmostEqual(self.idle(input_at=5.0).seconds(4.9), 0)
 
     def test_person_takes_control(self):
         activity, idle = portal["Activity"](), self.idle(idle_since=1.0)
@@ -451,6 +461,15 @@ class PlasmaTest(unittest.TestCase):
         self.time = 6.0
         idle.resumed()
         for self.time in (6.0, 6.05, 6.1):
+            activity.update(self.time, idle.seconds(activity.sent))
+        self.assertTrue(activity.active(self.time))
+
+    def test_person_types_during_ours(self):
+        # The person starts typing while we type, so KWin never reports idle.
+        activity, idle = portal["Activity"](), self.idle(idle_since=1.0)
+        activity.sent = 5.0
+        idle.resumed()
+        for self.time in (5.2, 5.5, 5.6, 5.7):
             activity.update(self.time, idle.seconds(activity.sent))
         self.assertTrue(activity.active(self.time))
 

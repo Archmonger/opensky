@@ -415,6 +415,46 @@ class KeyboardTest(unittest.TestCase):
             keyboard = portal["Keyboard"](self.make_bus())
             self.assertIsNone(keyboard.text("hello"))
 
+class PlasmaTest(unittest.TestCase):
+    def setUp(self):
+        env = patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": "KDE"})
+        env.start()
+        self.addCleanup(env.stop)
+        self.time = 5.0
+        clock = patch("time.monotonic", side_effect=lambda: self.time)
+        clock.start()
+        self.addCleanup(clock.stop)
+
+    def idle(self, **state):
+        idle = object.__new__(portal["PlasmaIdle"])
+        idle.idle_since, idle.input_at = None, 0.0
+        for name, value in state.items():
+            setattr(idle, name, value)
+        return idle
+
+    def test_idle_seconds(self):
+        self.time = 6.0
+        # No input for 100 ms before KWin said so at 5.0.
+        self.assertAlmostEqual(self.idle(idle_since=5.0).seconds(0), 1.1)
+        # A resume right after our own input is ours.
+        self.assertAlmostEqual(self.idle(input_at=5.0).seconds(4.9), 1.1)
+        # A later one is the person's.
+        self.assertAlmostEqual(self.idle(input_at=5.0).seconds(4.0), 1.0)
+
+    def test_person_takes_control(self):
+        activity, idle = portal["Activity"](), self.idle(idle_since=1.0)
+        activity.sent = 5.0
+        idle.resumed()
+        for self.time in (5.1, 5.2, 5.3):
+            activity.update(self.time, idle.seconds(activity.sent))
+        self.assertFalse(activity.active(self.time))
+        self.time = 6.0
+        idle.resumed()
+        for self.time in (6.0, 6.05, 6.1):
+            activity.update(self.time, idle.seconds(activity.sent))
+        self.assertTrue(activity.active(self.time))
+
+
 
 if __name__ == "__main__":
     unittest.main()

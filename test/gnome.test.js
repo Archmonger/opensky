@@ -7,6 +7,7 @@ const {
   gnome,
   isGnomeWayland,
   portalDisplay,
+  portalRect,
   portalSource,
 } = require("../app/gnome");
 const { linux } = require("../app/linux");
@@ -94,6 +95,79 @@ test("recording on the secondary display never guesses a source", () => {
     null,
   );
   assert.equal(portalSource(sources, screens, null), null);
+});
+
+test("a Plasma workspace stream spans every display as one surface", () => {
+  const screens = [
+    { id: 33, bounds: { x: 430, y: 0, width: 2560, height: 1080 } },
+    { id: 35, bounds: { x: 0, y: 1080, width: 3440, height: 1440 } },
+  ];
+  const selected = {
+    positioned: false,
+    x: 0,
+    y: 0,
+    width: 3440,
+    height: 2520,
+  };
+  const display = portalDisplay(screens, selected);
+  assert.deepEqual(display.bounds, { x: 0, y: 0, width: 3440, height: 2520 });
+  assert.ok(display.id < 0, "a shared workspace is not one display to capture");
+  assert.equal(portalSource([{ display_id: "33" }], screens, selected), null);
+});
+
+test("a workspace stream whose size matches no layout fails closed", () => {
+  const screens = [
+    { id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } },
+    { id: 2, bounds: { x: 1920, y: 0, width: 1920, height: 1080 } },
+  ];
+  assert.equal(
+    portalDisplay(screens, { positioned: false, width: 1920, height: 1080 }),
+    null,
+  );
+  assert.equal(
+    portalDisplay([screens[0]], {
+      positioned: false,
+      width: 2560,
+      height: 1080,
+    }),
+    null,
+  );
+  // A single display that matches maps to itself, origin included.
+  const solo = { id: 1, bounds: { x: -1920, y: 0, width: 1920, height: 1080 } };
+  assert.deepEqual(
+    portalDisplay([solo], { positioned: false, width: 1920, height: 1080 })
+      .bounds,
+    solo.bounds,
+  );
+  // The origin comes from the displays, never from the stream's own (0, 0).
+  const left = { id: 1, bounds: { x: -1920, y: 0, width: 1920, height: 1080 } };
+  const right = { id: 2, bounds: { x: 0, y: 0, width: 1920, height: 1080 } };
+  assert.deepEqual(
+    portalRect([left, right], {
+      positioned: false,
+      width: 3840,
+      height: 1080,
+    }),
+    { x: -1920, y: 0, width: 3840, height: 1080 },
+  );
+});
+
+test("an unmatchable shared workspace errors instead of guessing", async () => {
+  const fake = helper({
+    start: ({ id }, child) =>
+      child.say({
+        id,
+        monitor: { positioned: false, x: 0, y: 0, width: 1920, height: 1080 },
+      }),
+  });
+  const screens = [
+    { id: 1, bounds: { x: 0, y: 0, width: 2560, height: 1080 } },
+    { id: 2, bounds: { x: 2560, y: 0, width: 3440, height: 1440 } },
+  ];
+  const driver = gnome({ spawn: fake.spawn, displays: () => screens });
+  await driver.open();
+  await assert.rejects(driver.monitor(), /can’t match the shared screen/);
+  driver.close();
 });
 
 test("the portal confirms movement before allowing a click", (t) => {

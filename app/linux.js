@@ -122,9 +122,9 @@ function launch(name, list = apps) {
     });
   });
 }
-function linux(env = process.env, exec = run) {
+function linux(env = process.env, exec = run, displays = () => []) {
   if (isGnomeWayland(env)) {
-    const driver = gnome();
+    const driver = gnome({ displays });
     return {
       ...driver,
       launch: (name) =>

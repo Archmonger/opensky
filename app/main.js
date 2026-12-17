@@ -18,7 +18,11 @@ const {
 // provider handlers or loading saved auto-listen preferences on any fallback.
 const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
 const linux = process.platform === "linux";
-const driver = linux ? require("./linux").linux() : require("./native");
+const driver = linux
+  ? require("./linux").linux(undefined, undefined, () =>
+      screen.getAllDisplays(),
+    )
+  : require("./native");
 const { wayland } = driver;
 if (waylandOnly && !wayland) {
   console.error(
@@ -100,7 +104,7 @@ const {
   reviewCount,
 } = require("./controls/review");
 const { paste } = require("./paste");
-const { portalDisplay, portalSource } = require("./gnome");
+const { portalDisplay, portalSource, UNVERIFIED } = require("./gnome");
 const { Login, LOGIN_FLAG } = require("./login");
 const {
   pointerMode,
@@ -285,7 +289,7 @@ const primary = () => screen.getPrimaryDisplay();
 const shared = () => {
   if (!driver.gnome) return primary();
   const display = portalDisplay(screen.getAllDisplays(), driver.portal.bounds);
-  if (!display) throw Error("Can't verify the display selected in GNOME.");
+  if (!display) throw Error(UNVERIFIED);
   return display;
 };
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
@@ -1119,11 +1123,31 @@ async function media(kind, arg) {
 }
 function mark(s) {
   if (!overlay || overlay.isDestroyed()) return;
-  if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
+  const surface = shared().bounds;
+  if (!overlay.isVisible()) overlay.setBounds(surface);
   overlay.showInactive();
-  overlay.webContents.send("mark", s);
+  overlay.webContents.send("mark", { ...s, floor: floorOf(surface, s) });
   clearTimeout(clearMarks);
   if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
+}
+// On a surface that spans more than one display, a mark's box and label stay
+// on the monitor the action is on, not on the whole surface.
+function floorOf(surface, s) {
+  const x = surface.x + (s.x * surface.width) / 1000;
+  const y = surface.y + (s.y * surface.height) / 1000;
+  const home = screen
+    .getAllDisplays()
+    .find(
+      ({ bounds }) =>
+        x >= bounds.x &&
+        x < bounds.x + bounds.width &&
+        y >= bounds.y &&
+        y < bounds.y + bounds.height,
+    );
+  const bottom = home
+    ? home.bounds.y + home.bounds.height
+    : surface.y + surface.height;
+  return Math.round(((bottom - surface.y) * 1000) / surface.height);
 }
 async function openProgram(name) {
   if (folders.includes(name)) {

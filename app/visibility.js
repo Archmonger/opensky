@@ -1,25 +1,15 @@
 // Only restore a window we parked ourselves. User-initiated hides take priority.
-const _fs = require("fs");
 const _cp = require("child_process");
-// Diagnostic: is the bar window actually mapped in X? An isolated toolbar
-// window re-maps via showInactive after a long hide; the real app (ScreenCast /
-// RemoteDesktop portal active during the action) may not. Log the window's
-// native handle and the WM client list so we can see whether it re-enters X.
-const xinfo = (win) => {
-  try {
-    const h = win.getNativeWindowHandle();
-    const hex = h && h.length ? h.toString("hex") : "null";
-    const out = _cp.execFileSync("xprop", ["-root", "_NET_CLIENT_LIST"], {
-      encoding: "utf8",
-      timeout: 2000,
-    });
-    const ids = out.replace("_NET_CLIENT_LIST(WINDOW): window id #", "").trim();
-    return { hex, list: ids === "" ? [] : ids.split(/\s+/) };
-  } catch (e) {
-    return { hex: "err:" + e.message, list: [] };
-  }
-};
-// Async variant for the production self-heal below: never blocks the loop.
+// xprop prints the client list comma-separated and window ids without
+// leading zeros. Parse it into bare ids; compare numerically against the
+// native handle, which carries the same id in little-endian byte order.
+const parseClientList = (out) =>
+  out
+    .replace("_NET_CLIENT_LIST(WINDOW): window id #", "")
+    .trim()
+    .split(/[\s,]+/)
+    .filter(Boolean);
+// Async: never blocks the loop. Resolves to null when there is no X tooling.
 const xinfoAsync = (win) =>
   new Promise((resolve) => {
     if (process.platform !== "linux" || !win.getNativeWindowHandle)
@@ -31,10 +21,7 @@ const xinfoAsync = (win) =>
       (err, out) => {
         if (err) return resolve(null);
         const hex = win.getNativeWindowHandle().toString("hex");
-        const ids = out
-          .replace("_NET_CLIENT_LIST(WINDOW): window id #", "")
-          .trim();
-        resolve({ hex, list: ids === "" ? [] : ids.split(/\s+/) });
+        resolve({ hex, list: parseClientList(out) });
       },
     );
   });
@@ -42,7 +29,7 @@ const xinfoAsync = (win) =>
 const xidOfHex = (hex) => {
   if (!/^[0-9a-f]{8}$/.test(hex)) return null;
   const bytes = hex.match(/../g);
-  return "0x" + bytes.slice().reverse().join("");
+  return parseInt(bytes.slice().reverse().join(""), 16);
 };
 class Visibility {
   constructor(win) {
@@ -72,10 +59,6 @@ class Visibility {
     }
     this.parked = true;
     w.hide();
-    setTimeout(() => {
-      if (w.isDestroyed()) return;
-      const xi = xinfo(w);
-    }, 900);
     return true;
   }
   // Temporarily reveal a bar we hid for capture. Hide it again before
@@ -88,7 +71,6 @@ class Visibility {
       this.win.showInactive();
     } else if (!this.win.isFocused()) {
       this.win.hide();
-    } else {
     }
   }
   restore() {
@@ -98,15 +80,7 @@ class Visibility {
     this.parked = false;
     if (!this.win.isDestroyed() && !this.win.isVisible()) {
       this.win.showInactive();
-      const w = this.win;
-      [250, 1000, 2500].forEach((d) =>
-        setTimeout(() => {
-          if (w.isDestroyed()) return;
-          const xi = xinfo(w);
-        }, d),
-      );
-      this.ensureManaged(w, 1);
-    } else {
+      this.ensureManaged(this.win, 1);
     }
   }
   // KWin can drop an XWayland toolbar window from management when it hides
@@ -122,7 +96,7 @@ class Visibility {
       const xi = await xinfoAsync(win);
       if (!xi) return; // No X tooling here: nothing to verify with.
       const id = xidOfHex(xi.hex);
-      if (!id || xi.list.includes(id)) return; // Managed: nothing to do.
+      if (id == null || xi.list.some((v) => Number(v) === id)) return;
       if (verifyOnly) {
         return;
       }
@@ -149,4 +123,4 @@ function watchActiveWindow(win, onActive, intervalMs = 200) {
   return () => clearInterval(timer);
 }
 
-module.exports = { Visibility, watchActiveWindow };
+module.exports = { Visibility, watchActiveWindow, parseClientList, xidOfHex };

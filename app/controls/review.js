@@ -10,11 +10,15 @@ const { question } = require("./question");
 
 // Compare the same patch of the proposed and current view. This catches a
 // moving target even when the app offers no usable accessibility metadata.
+// A drag presses where a click presses, so it gets the same local patch:
+// comparing whole frames would pause on any unrelated motion on the desktop.
+const pressFamily = (step) =>
+  step.action.includes("click") || step.action === "drag";
 function region(frame, step, marker) {
   const image = nativeImage.createFromDataURL(frame);
   const { width, height } = image.getSize();
   if (!width || !height) throw Error("Cannot check the current screen.");
-  if (!step.action.includes("click")) return image;
+  if (!pressFamily(step)) return image;
   const w = Math.min(240, width),
     h = Math.min(108, height);
   const x = Math.min(
@@ -67,7 +71,7 @@ const wait = 24000;
 const settle = 400;
 
 function pictureOf(step, frame, item) {
-  if (step.action.includes("click")) {
+  if (pressFamily(step)) {
     const marker = {};
     const picture = region(frame, step, marker).toDataURL();
     // Ring the whole control when its size is known.
@@ -193,16 +197,19 @@ function approve(
         });
       // Start after the question is on screen. Only a whole “Allow” counts,
       // and paying, deleting and running commands can’t be allowed this way.
-      voice = listen?.({
-        words: { yes: words.yes, no: words.no },
-        answer: (yes) => {
-          if (pending !== panel) return;
-          if (!yes) finish(false, "no");
-          else if (words.spoken && read) finish(true, "allow");
-        },
-        level: (value) =>
-          panel.isDestroyed() || panel.webContents.send("level", value),
-      });
+      voice =
+        typeof listen === "function"
+          ? listen({
+              words: { yes: words.yes, no: words.no },
+              answer: (yes) => {
+                if (pending !== panel) return;
+                if (!yes) finish(false, "no");
+                else if (words.spoken && read) finish(true, "allow");
+              },
+              level: (value) =>
+                panel.isDestroyed() || panel.webContents.send("level", value),
+            })
+          : undefined;
     };
     const finish = (answer = false, why = "gone") => {
       if (pending !== panel) return;

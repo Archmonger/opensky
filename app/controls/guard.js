@@ -15,7 +15,7 @@ const safeKey =
 // Unknown targets get the same review as explicitly sensitive ones.
 function centerButton(step, item) {
   return (
-    step.action === "click" &&
+    ["click", "drag"].includes(step.action) &&
     item?.role === "button" &&
     Math.abs(step.x - item.x) <= 1 &&
     Math.abs(step.y - item.y) <= 1
@@ -23,15 +23,15 @@ function centerButton(step, item) {
 }
 function needsReview(step) {
   // A control's name comes from the active app and cannot establish intent.
-  if (step.action.includes("click")) return true;
+  if (step.action.includes("click") || step.action === "drag") return true;
   if (step.action === "press") return !safeKey.test(step.text);
   return ["record", "copy_region", "type"].includes(step.action);
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
+  ["type", "press", "scroll", "open", "drag"].includes(s.action);
 function signature({ action, x, y, dy, text }, item) {
-  if (action.includes("click")) {
+  if (action.includes("click") || action === "drag") {
     if (!item) {
       return Number.isFinite(x) && Number.isFinite(y)
         ? { action, x, y }
@@ -88,7 +88,8 @@ class Guard {
     if (mode === "never") return false;
     // Ask when a mistake would pay, send, delete, move or record something.
     if (mode === "matters") return !!kind;
-    if (mode === "clicks") return step.action.includes("click");
+    if (mode === "clicks")
+      return step.action.includes("click") || step.action === "drag";
     return true;
   }
   reset(keepAccess = false) {
@@ -207,9 +208,11 @@ class Guard {
     signal.throwIfAborted();
     if (this.unverified && !observation?.map && mutates(step))
       throw Error("Paused · Waiting for a new screen.");
-    const click = step.action.includes("click");
+    // A drag presses where a click presses: same identity hit, same frame,
+    // same review question, so recheck() has a patch to verify afterwards.
+    const press = step.action.includes("click") || step.action === "drag";
     const item =
-      click && step.x != null && observation
+      press && step.x != null && observation
         ? hit(await (observation.map ??= this.map()), step.x, step.y)
         : null;
     signal.throwIfAborted();
@@ -219,7 +222,7 @@ class Guard {
         throw Error("Paused · That action had no visible effect.");
     }
     const review = needsReview(step, item);
-    if (!click && !review) return {};
+    if (!press && !review) return {};
     await check();
     const frame = observation?.frame ?? (await this.read());
     signal.throwIfAborted();
@@ -318,7 +321,7 @@ class Guard {
       return frame;
     };
     const local =
-      step.action.includes("click") &&
+      ["click", "drag"].includes(step.action) &&
       Number.isFinite(step.x) &&
       Number.isFinite(step.y);
     const unchanged = (frame) =>

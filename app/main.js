@@ -1122,9 +1122,11 @@ function finish(message, kind = "done") {
   restPointer();
   visibility?.restore();
   presence?.setToolTip(voice ? listeningTip() : "Opensky");
-  // Whatever was in flight ends with the request. A paused or ended run
-  // must not keep acting behind the panel, and its stream must not linger.
-  cancel();
+  // Whatever was in flight ends with the request: pending checkpoints stop at
+  // the next epoch check. The overlay keeps its own clear timer, so a mark
+  // drawn for the person stays until then; only stop() wipes it at once.
+  epoch++;
+  disarm();
   busy = false;
   presence?.refresh();
   end(kind, message);

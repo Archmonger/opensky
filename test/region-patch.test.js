@@ -116,7 +116,7 @@ test("a drag compares only its local patch: motion elsewhere is ignored", () => 
 });
 test("a drag still fails when its own patch changes", () => {
   const [old, now] = twoFrames();
-  paint(old, 400, 460, 100);
+  paintBlock(old, 400, 460, 40, 40);
   assert.equal(patchMatches(old, now, drag), false);
 });
 test("a click keeps the same local patch behaviour", () => {
@@ -128,4 +128,32 @@ test("actions that do not press still compare whole frames", () => {
   const [old, now] = twoFrames();
   paint(now, 0, 0, 400);
   assert.equal(patchMatches(old, now, { action: "type", text: "a" }), false);
+});
+
+function paintBlock(url, x, y, w, h) {
+  const { pixels } = frames.get(url);
+  for (let row = 0; row < h; row++) {
+    for (let col = 0; col < w; col++) {
+      const at = ((y + row) * WIDTH + (x + col)) * 4;
+      pixels[at] = 255;
+      pixels[at + 1] = 255;
+      pixels[at + 2] = 255;
+    }
+  }
+}
+
+test("a drag tolerates a compact transient glyph at the start point", () => {
+  const [old, now] = twoFrames();
+  paintBlock(now, 480, 490, 24, 24);
+  assert.equal(patchMatches(old, now, drag), true);
+});
+test("a drag still fails on a spread diff: the target moved", () => {
+  const [old, now] = twoFrames();
+  paintBlock(now, 480, 446, 10, 108);
+  assert.equal(patchMatches(old, now, drag), false);
+});
+test("the transient allowance does not extend to clicks", () => {
+  const [old, now] = twoFrames();
+  paintBlock(now, 480, 490, 24, 24);
+  assert.equal(patchMatches(old, now, click), false);
 });

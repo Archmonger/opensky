@@ -49,17 +49,42 @@ function patchMatches(old, current, step) {
   // Ignore small JPEG fluctuations and a blinking caret, not a new button.
   let different = 0;
   const limit = Math.min(320, Math.ceil((first.length / 4) * 0.003));
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -1,
+    maxY = -1;
+  const width = size.width;
   for (let i = 0; i < first.length; i += 4) {
     if (
       Math.abs(first[i] - second[i]) +
         Math.abs(first[i + 1] - second[i + 1]) +
         Math.abs(first[i + 2] - second[i + 2]) >
-        84 &&
-      ++different > limit
-    )
-      return false;
+      84
+    ) {
+      ++different;
+      const at = i / 4;
+      const x = at % width;
+      const y = (at - x) / width;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
   }
-  return true;
+  if (different <= limit) return true;
+  // A drag presses at a point, so a hover glyph or caret that faded in at
+  // the start point between the look and the press must not pause it. The
+  // allowance stays small, compact and drag-only: a target that moved,
+  // resized or closed spreads across the patch and still fails.
+  if (
+    step &&
+    step.action === "drag" &&
+    different <= (first.length / 4) * 0.03 &&
+    maxX - minX <= size.width / 2 &&
+    maxY - minY <= size.height / 2
+  )
+    return true;
+  return false;
 }
 
 let pending,

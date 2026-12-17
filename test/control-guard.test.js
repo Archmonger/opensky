@@ -372,7 +372,7 @@ test("reducing model prompts never waives sensitive workflow approvals", async (
 
 test("if an approved target changes, or a native press fails, never retry with the pointer", async () => {
   for (const options of [
-    { screen: ["changed"] },
+    { screen: ["changed", "changed"] },
     { press: () => false },
     {
       press: () => {
@@ -388,6 +388,12 @@ test("if an approved target changes, or a native press fails, never retry with t
     await assert.rejects(guard.before(click, noop), /Paused/);
     assert.deepEqual(events, options.screen ? ["ask"] : ["ask", "press"]);
   }
+});
+test("a transient change at the raw patch settles and the click proceeds", async () => {
+  const { guard, events } = setup({ screen: ["changed", "before"] });
+  await guard.observe("before");
+  await guard.before(click, noop);
+  assert.deepEqual(events, ["ask", "press"]);
 });
 test("a fresh patch is checked at the raw click even if the app lacks controls", async () => {
   const { guard, events } = setup({

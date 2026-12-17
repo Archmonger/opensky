@@ -261,9 +261,17 @@ class Guard {
     // A target must still look as it did in the proposal after confirmation.
     // This also protects unlabelled controls and apps with no accessibility API.
     {
-      const now = await this.read();
+      let now = await this.read();
       signal.throwIfAborted();
-      if (!this.patchMatches(frame, now, step)) stale();
+      if (!this.patchMatches(frame, now, step)) {
+        // A fade-in, a settling pointer or a capture glitch must not pause
+        // the request; give the screen a moment and look once more. A target
+        // that really moved stays moved on the second look.
+        await this.delay(250);
+        now = await this.read();
+        signal.throwIfAborted();
+        if (!this.patchMatches(frame, now, step)) stale();
+      }
     }
     await check();
     if (!item) return { frame };

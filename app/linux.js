@@ -223,6 +223,25 @@ function linux(env = process.env, exec = run, displays = () => []) {
           button === "right" ? "3" : "1",
         ]);
     },
+    async drag(from, to) {
+      supported();
+      if (hypr)
+        throw Error("Hyprland cannot hold a pointer drag; use click or move.");
+      for (const p of [from, to])
+        if (!Number.isSafeInteger(p.x) || !Number.isSafeInteger(p.y))
+          throw Error("Invalid pointer coordinates.");
+      await exec("xdotool", ["mousedown", "1"]);
+      try {
+        for (let i = 1; i <= 8; i++)
+          await exec("xdotool", [
+            "mousemove",
+            String(Math.round(from.x + ((to.x - from.x) * i) / 8)),
+            String(Math.round(from.y + ((to.y - from.y) * i) / 8)),
+          ]);
+      } finally {
+        await exec("xdotool", ["mouseup", "1"]);
+      }
+    },
     async scroll(dy) {
       supported();
       if (!dy) return;

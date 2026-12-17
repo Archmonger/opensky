@@ -814,6 +814,32 @@ class Desktop:
             for state in (1, 0):
                 self.notify("NotifyPointerButton", "(oa{sv}iu)", button, state)
 
+    def drag(self, message):
+        # Hold the button across separate motions so the compositor drags
+        # whatever is under the pointer. Steps keep the tracked window from
+        # seeing one teleporting jump.
+        if not self.confirmed((message["x"], message["y"])):
+            raise RuntimeError("Paused. The pointer moved off target.")
+        button = BUTTONS[message["button"]]
+        start = (message["x"], message["y"])
+        end = (message["toX"], message["toY"])
+        self.notify("NotifyPointerButton", "(oa{sv}iu)", button, 1)
+        try:
+            for i in range(1, 9):
+                x = start[0] + (end[0] - start[0]) * i / 8
+                y = start[1] + (end[1] - start[1]) * i / 8
+                self.notify(
+                    "NotifyPointerMotionAbsolute",
+                    "(oa{sv}udd)",
+                    self.node,
+                    float(x - self.origin[0]),
+                    float(y - self.origin[1]),
+                )
+        finally:
+            self.notify("NotifyPointerButton", "(oa{sv}iu)", button, 0)
+        self.target = end
+        self.requested = time.monotonic()
+
     def scroll(self, message):
         self.notify(
             "NotifyPointerAxisDiscrete", "(oa{sv}ui)", 0, int(message["steps"])
@@ -867,6 +893,7 @@ COMMANDS = (
     "settle",
     "move",
     "click",
+    "drag",
     "scroll",
     "press",
     "typable",

@@ -14,6 +14,7 @@ const {
   nativeImage,
   shell,
 } = require("electron");
+const _dbgFs = require("fs");
 // The request must survive failed session detection. Exit before registering
 // provider handlers or loading saved auto-listen preferences on any fallback.
 const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
@@ -319,7 +320,7 @@ const guard = new Guard({
       display: shared(),
       anchor: driver.gnome ? undefined : layout.anchor(),
       globalKeys: !driver.gnome,
-      listen: spoken && listenForAnswer,
+      listen: spoken ? listenForAnswer : undefined,
       onEnd: (why, question) => {
         answered = { why, question, effect: proposal.kind };
       },
@@ -1239,6 +1240,13 @@ async function keyboardTarget(signal) {
   return target;
 }
 async function execute(steps, localOnly, resolveStep) {
+  try {
+    return await _execute(steps, localOnly, resolveStep);
+  } catch (err) {
+    throw err;
+  }
+}
+async function _execute(steps, localOnly, resolveStep) {
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -1271,7 +1279,7 @@ async function execute(steps, localOnly, resolveStep) {
     }
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
-    const pointerInput = a.includes("click") || a === "scroll";
+    const pointerInput = a.includes("click") || a === "scroll" || a === "drag";
     let observed;
     if (!["label", "line", "box", "open", "record"].includes(a))
       observed = await check();
@@ -1412,6 +1420,29 @@ async function execute(steps, localOnly, resolveStep) {
         last,
         a === "right_click" ? "right" : "left",
         a === "double_click" ? 2 : 1,
+      );
+    }
+    if (a === "drag") {
+      if (!localOnly) {
+        await guard.recheck(before, s);
+        const current = await check();
+        if (process.platform === "win32")
+          alignWindowsPointer(last, current, screen, driver.move, mode);
+      }
+      const end = {
+        x:
+          bounds.x +
+          Math.min(bounds.width - 1, Math.round((s.toX * bounds.width) / 1000)),
+        y:
+          bounds.y +
+          Math.min(
+            bounds.height - 1,
+            Math.round((s.toY * bounds.height) / 1000),
+          ),
+      };
+      await driver.drag(
+        mac || compositor ? last : screen.dipToScreenPoint(last),
+        mac || compositor ? end : screen.dipToScreenPoint(end),
       );
     }
     if (a === "scroll") {
@@ -1577,7 +1608,9 @@ function connect() {
       // Keep the sharing indicator and Stop button visible between commands.
       if (background !== true) prepare();
       await settled;
-      if (token !== epoch || reviewing()) return "";
+      if (token !== epoch || reviewing()) {
+        return "";
+      }
       const count = reviewCount();
       const frame =
         (background !== true && guard.takeFrame()) || (await media("frame"));

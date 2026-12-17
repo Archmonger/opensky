@@ -180,6 +180,22 @@ test("the portal confirms movement before allowing a click", (t) => {
   assert.equal(result.status, 0, String(result.stderr));
 });
 
+test("drag is one portal call that holds the button between motions", async () => {
+  const fake = helper({});
+  const driver = gnome({ spawn: fake.spawn });
+  await driver.open();
+  await driver.drag({ x: 10, y: 20 }, { x: 300, y: 400 });
+  assert.deepEqual(fake.sent.map(({ id, ...rest }) => rest).at(-1), {
+    op: "drag",
+    x: 10,
+    y: 20,
+    toX: 300,
+    toY: 400,
+    button: "left",
+  });
+  driver.close();
+});
+
 test("share once, remember the permission and reuse the session", async () => {
   const fake = helper({});
   const driver = gnome({ spawn: fake.spawn });

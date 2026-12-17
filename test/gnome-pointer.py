@@ -117,6 +117,43 @@ class PointerTest(unittest.TestCase):
             self.desktop.click(self.request)
         self.desktop.notify.assert_not_called()
 
+    drag_request = {"x": 320, "y": 100, "toX": 400, "toY": 200, "button": "left"}
+
+    def test_drag_holds_button_and_walks_path(self):
+        self.sample(320, 2.1)
+        self.check()
+        self.desktop.drag(self.drag_request)
+        calls = self.desktop.notify.call_args_list
+        self.assertEqual(calls[0].args[0], "NotifyPointerButton")
+        self.assertEqual(calls[0].args[3], 1)
+        motions = [
+            c for c in calls[1:-1] if c.args[0] == "NotifyPointerMotionAbsolute"
+        ]
+        self.assertEqual(len(motions), 8)
+        self.assertEqual(calls[-1].args[0], "NotifyPointerButton")
+        self.assertEqual(calls[-1].args[3], 0)
+        self.assertEqual([c.args[3] for c in motions][0], 330.0)
+        self.assertEqual([c.args[3] for c in motions][-1], 400.0)
+        self.assertEqual([c.args[4] for c in motions][-1], 200.0)
+
+    def test_drag_releases_button_when_motion_fails(self):
+        self.sample(320, 2.1)
+        self.check()
+        self.desktop.notify.side_effect = [None, RuntimeError("portal died"), None]
+        with self.assertRaises(RuntimeError):
+            self.desktop.drag(self.drag_request)
+        calls = self.desktop.notify.call_args_list
+        self.assertEqual(calls[-1].args[0], "NotifyPointerButton")
+        self.assertEqual(calls[-1].args[3], 0)
+
+    def test_drag_off_target_pauses_before_pressing(self):
+        self.sample(320, 2.1)
+        self.check()
+        self.sample(321, 2.2)
+        with self.assertRaises(RuntimeError):
+            self.desktop.drag(self.drag_request)
+        self.desktop.notify.assert_not_called()
+
 
 class KeyboardTest(unittest.TestCase):
     def setUp(self):

@@ -230,6 +230,7 @@ const actions = [
   "click",
   "double_click",
   "right_click",
+  "drag",
   "scroll",
   "press",
   "type",
@@ -273,6 +274,14 @@ const tool = {
             dy: {
               type: "integer",
               description: "Scroll amount. Positive down.",
+            },
+            toX: {
+              ...number,
+              description: "Drag end. drag starts at x,y and ends here.",
+            },
+            toY: {
+              ...number,
+              description: "Drag end on the other axis.",
             },
             seconds: {
               type: "number",
@@ -324,6 +333,13 @@ function validate(steps) {
     ) {
       if (![x, y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1000))
         throw Error("Invalid position");
+    }
+    if (a === "drag") {
+      if (x == null || y == null) throw Error("Invalid drag start");
+      if (
+        ![s.toX, s.toY].every((n) => Number.isFinite(n) && n >= 0 && n <= 1000)
+      )
+        throw Error("Invalid drag end");
     }
     if (
       ["box", "line", "copy_region"].includes(a) &&

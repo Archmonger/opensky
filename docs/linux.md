@@ -84,6 +84,8 @@ Opensky asks GNOME for permission through the desktop portal. It doesn’t need 
 
 Opensky waits for GNOME to confirm the pointer position before clicking. Recording requires an exact match between the selected display and the source Electron offers. If the match is missing or ambiguous, recording stops.
 
+**Dragging.** The `drag` action presses the left button at its start, walks the pointer in eight steps so the tracked window follows, and releases at the end. Like clicks, a drag refuses to start once the pointer has moved off its confirmed position. Hyprland cannot hold a pointer drag, and the niri and Sway experimental mode accepts only scrolling, so `drag` stops with an error there.
+
 **Typing in other languages.** GNOME can only press keys on your active keyboard layout. For other characters, Opensky pastes the text and then puts your clipboard back. If you copy something in the meantime, it keeps your new copy. If it can’t save what’s on the clipboard first, it doesn’t paste.
 
 **If Electron reports a sandbox error**, keep the sandbox enabled. Ask your system administrator to check the sandbox policy for your installation.

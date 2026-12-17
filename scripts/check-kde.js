@@ -50,7 +50,9 @@ app.whenReady().then(async () => {
     10000,
   );
   const run = (code) => bar.webContents.executeJavaScript(code);
-  const answer = () => run('document.getElementById("answer").textContent');
+  // bar.js keeps the latest reply in the page-level `said` binding, mirrored
+  // into #words. There is no #answer element anymore.
+  const answer = () => run('typeof said === "undefined" ? "" : said');
   console.log("bar visible:", bar.isVisible(), "focused:", bar.isFocused());
   for (const round of ["first", "restored"]) {
     const ms = performance.now();

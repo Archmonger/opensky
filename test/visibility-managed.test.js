@@ -135,3 +135,36 @@ test("missing X tooling never cycles the bar", async () => {
   });
   assert.deepEqual(mapCalls(), [["showInactive"]]);
 });
+
+test("the first show verifies the compositor adopted the bar", async () => {
+  state.calls = [];
+  state.fail = false;
+  state.clientList = "0x300003";
+  const win = fakeWin([0x05, 0x00, 0xc0, 0x01]);
+  const v = new Visibility(win);
+  let activated = 0;
+  await settle(() => v.showOnReady(() => activated++, false, "linux"));
+  assert.equal(activated, 1);
+  // The bar never entered the client list: the first show must heal it, or
+  // the bar stays invisible until some later restore notices.
+  assert.ok(
+    state.calls.some((c) => c[0] === "hide"),
+    "showOnReady did not heal an unadopted bar",
+  );
+});
+
+test("re-adoption asks the owner for the top level back", async () => {
+  state.calls = [];
+  state.fail = false;
+  state.clientList = "0x300003";
+  const win = fakeWin([0x05, 0x00, 0xc0, 0x01]);
+  const v = new Visibility(win);
+  let tops = 0;
+  v.top = () => tops++;
+  assert.ok(v.park());
+  await settle(() => {
+    state.calls = [];
+    v.restore();
+  });
+  assert.ok(tops >= 1, "re-adoption did not restore the top level");
+});

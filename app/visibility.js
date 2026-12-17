@@ -34,12 +34,22 @@ const xidOfHex = (hex) => {
 class Visibility {
   constructor(win) {
     this.win = win;
+    // Called after a heal re-adopts the window: the compositor drops the
+    // level it had given the window, so the owner can ask for it again.
+    this.top = null;
   }
   // Automatic listening can hand focus back before the first paint on Windows.
   showOnReady(activate, listening, platform = process.platform) {
-    if (platform !== "win32" || !listening) return activate();
+    if (platform !== "win32" || !listening) {
+      // First launch is a show too: a compositor that never adopts the
+      // window would otherwise leave the bar invisible until some restore.
+      const shown = activate();
+      this.ensureManaged(this.win, 1);
+      return shown;
+    }
     if (!this.parked && !this.win.isDestroyed() && !this.win.isVisible())
       this.win.showInactive();
+    this.ensureManaged(this.win, 1);
   }
   park(point) {
     const w = this.win;
@@ -104,6 +114,7 @@ class Visibility {
       setTimeout(() => {
         if (win.isDestroyed()) return;
         win.showInactive();
+        this.top?.();
         if (attempt < 2) this.ensureManaged(win, attempt + 1);
         else this.ensureManaged(win, attempt + 1, true);
       }, 150);

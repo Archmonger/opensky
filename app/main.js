@@ -2285,6 +2285,13 @@ else
     });
     toBar = mail(bar.webContents);
     visibility = new Visibility(bar);
+    // A heal that re-adopts the bar with the compositor drops the level the
+    // compositor had given it; ask for it again, unless the demotion while
+    // the portal opens is deliberate.
+    visibility.top = () => {
+      if (!shareDemoted && !bar.isDestroyed() && bar.isVisible())
+        bar.setAlwaysOnTop(true);
+    };
     if (waylandOnly)
       bar.on("blur", () => {
         previous = undefined;

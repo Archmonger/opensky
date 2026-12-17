@@ -272,7 +272,7 @@ function problem(message) {
     return end("notice", {
       title: tr("Paused"),
       text: tr(message).replace(/^[^·]+· /, ""),
-      left: { label: tr("Stop"), act: "dismiss" },
+      left: { label: tr("Stop"), act: "stop" },
       right: { label: tr("Carry on"), act: "carry" },
     });
   end(
@@ -1003,6 +1003,7 @@ function stop(message = "") {
   // Release the OCR pool with the session; a new one is built on demand.
   closeLabelWorker();
   voice = busy = false;
+  presence?.refresh();
   visibility?.restore();
   presence?.setToolTip("Opensky");
   globalShortcut.unregister("Escape");
@@ -1022,8 +1023,11 @@ function finish(message, kind = "done") {
   guard.reset(numbers.active);
   visibility?.restore();
   presence?.setToolTip(voice ? listeningTip() : "Opensky");
-  disarm();
+  // Whatever was in flight ends with the request. A paused or ended run
+  // must not keep acting behind the panel, and its stream must not linger.
+  cancel();
   busy = false;
+  presence?.refresh();
   end(kind, message);
   ui("busy", false);
   if (!voice) {
@@ -1890,6 +1894,8 @@ ipcMain.on("next", (event, act) => {
   }
   if (act.startsWith("setup:")) return setup.open(act.slice(6));
   if (act === "listen") return ui("listen");
+  // The paused panel's Stop names a real stop, not just a dismissed sheet.
+  if (act === "stop") return stop();
   if (act !== "retry" && act !== "carry") return;
   // A live conversation has no words to repeat.
   if (!request) return ui("listen");

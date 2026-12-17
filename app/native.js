@@ -2,6 +2,7 @@
 const ffi = require("koffi");
 const {
   windowsTyping,
+  windowsClick,
   waitForApprovalRelease,
   waitForEnterRelease,
 } = require("./input-guard");
@@ -72,12 +73,14 @@ function quartz() {
   const idle = lib.func(
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
   );
+  const held = lib.func("bool CGEventSourceButtonState(int, uint32_t)");
   const emit = (e) => {
     post(0, e);
     release(e);
   };
   return {
     typing: () => idle(1, 10) < 0.032,
+    pressing: () => [0, 1, 2].some((button) => held(1, button)),
     move: (p) => emit(mouse(null, 5, p, 0)),
     click(p, button, count) {
       const right = button === "right";
@@ -138,6 +141,14 @@ function windows() {
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
   const held = lib.func("int16_t GetAsyncKeyState(int)");
+  const metric = lib.func("int GetSystemMetrics(int)");
+  const clip = lib.func("int ClipCursor(const void *)");
+  const affinity = lib.func(
+    "int GetWindowDisplayAffinity(void *, _Out_ uint32_t *)",
+  );
+  const device = lib.func(
+    "int EnumDisplayDevicesW(const void *, uint32_t, void *, uint32_t)",
+  );
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
   const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46]);
@@ -155,18 +166,49 @@ function windows() {
     active,
     focus,
     typing: () => windowsTyping(held),
+    pressing: () => [1, 2, 4].some((button) => held(button) < 0),
     enterHeld: () => held(13) < 0,
+    // The number Windows gives the main display, or null if that's unclear.
+    // Chromium numbers the screens it captures in the same order.
+    primaryScreen() {
+      const main = [];
+      for (let i = 0; i < 64; i++) {
+        const info = Buffer.alloc(840); // DISPLAY_DEVICEW
+        info.writeUInt32LE(info.length);
+        if (!device(null, i, info, 0)) break;
+        // Switched on (1) and main (4).
+        if ((info.readUInt32LE(324) & 5) === 5) main.push(i);
+      }
+      return main.length === 1 ? main[0] : null;
+    },
+    // Did Windows agree to leave this window out of pictures of the screen?
+    leftOut(handle) {
+      const value = [0];
+      return (
+        !!affinity(ffi.decode(handle, "void *"), value) && value[0] === 0x11
+      );
+    },
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),
     waitForEnterRelease: (options) => waitForEnterRelease(held, options),
     move: (p) => {
       if (!move(p.x, p.y)) throw Error("Windows could not move the pointer.");
     },
+    // Keep the pointer on one spot for a moment. A click goes wherever it is
+    // when the app gets to it, and a hand on the mouse would move that.
+    pin({ x, y }) {
+      const area = Buffer.alloc(16);
+      [x, y, x + 1, y + 1].forEach((v, i) => area.writeInt32LE(v, i * 4));
+      clip(area);
+    },
+    unpin: () => clip(null),
+    // The click also carries its own position.
     click(p, button, count) {
       const flag = button === "right" ? 8 : 2;
-      for (let i = 0; i < count; i++) {
-        mouse(flag, 0, 0, 0, 0);
-        mouse(flag * 2, 0, 0, 0, 0);
-      }
+      const area = [76, 77, 78, 79].map((index) => metric(index));
+      const events = windowsClick(p, area, flag, count);
+      const size = events.length / 40;
+      if (send(size, events, 40) !== size)
+        throw Error("Windows blocked input to this window.");
     },
     scroll: (dy) => mouse(2048, 0, 0, -dy >>> 0, 0),
     drag(from, to) {

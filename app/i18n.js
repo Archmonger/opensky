@@ -11,8 +11,6 @@ const korean = {
     "현재 버전은 {version}입니다. 호환되는 새 버전이 없습니다.",
   "Opensky {version} is available":
     "Opensky {version}을(를) 사용할 수 있습니다",
-  "Review the update or install it later from the tray.":
-    "업데이트를 확인하거나 나중에 트레이에서 설치하세요.",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "현재 버전은 {version}입니다. 지금 업데이트를 다운로드할까요? 다시 시작할 시점은 직접 정할 수 있습니다.",
   "Current version {version}. Open the release page to update this installation manually.":
@@ -190,16 +188,24 @@ const korean = {
     "아직 이 컴퓨터에서 이 언어를 텍스트로 변환할 수 없습니다. 대신 입력하거나 다른 언어를 선택하세요.",
   "Your plan has no model that can see the screen yet.":
     "현재 요금제에는 화면을 볼 수 있는 모델이 없습니다.",
-  "None of its models can see pictures. Load one that can.":
-    "이미지를 볼 수 있는 모델이 없습니다. 가능한 모델을 불러오세요.",
+  "None of its models can see pictures. Load one that can, or type its name.":
+    "이미지를 볼 수 있는 모델이 없습니다. 볼 수 있는 모델을 불러오거나 이름을 입력하세요.",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "{service}에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.",
   "This key can’t use that model. Choose another one.":
     "이 키로는 해당 모델을 사용할 수 없습니다. 다른 모델을 선택하세요.",
   "This server needs a key, or didn’t accept the one you entered.":
     "이 서버에는 키가 필요하거나 입력한 키가 승인되지 않았습니다.",
-  "This server didn’t list any models. Load one first.":
-    "이 서버에 모델이 없습니다. 먼저 모델을 불러오세요.",
+  "This server didn’t list any models. Load one, or type its name.":
+    "이 서버에 표시할 모델이 없습니다. 모델을 불러오거나 이름을 입력하세요.",
+  "Model name, if it isn’t listed": "목록에 없다면 모델 이름 입력",
+  "The server didn’t accept “{name}”. Check the name.":
+    "서버가 “{name}”을(를) 받아들이지 않았습니다. 이름을 확인하세요.",
+  "“{name}” didn’t give a usable answer. Check the name, or try another model.":
+    "“{name}”에서 쓸 수 있는 답을 받지 못했습니다. 이름을 확인하거나 다른 모델을 선택하세요.",
+  "That model name can’t be used.": "사용할 수 없는 모델 이름입니다.",
+  "It answers, but may not see pictures.":
+    "응답하지만 이미지를 보지 못할 수 있습니다.",
   "Sees your screen well, and answers quickly.":
     "화면을 잘 보고 빠르게 답합니다.",
   "Sees your screen well. Billed separately from ChatGPT.":
@@ -350,6 +356,9 @@ const korean = {
   Later: "나중에",
   "You can keep working.": "계속 작업하셔도 됩니다.",
   "Opensky asks again": "Opensky가 다시 확인을 요청합니다",
+  "Opensky asks less now": "Opensky가 이제 덜 묻습니다",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "결제나 삭제처럼 중요한 작업 전에만 확인합니다. 모든 단계를 승인하는 방식으로 되돌릴 수 있습니다.",
   "You switched AI, so it checks with you before anything that matters.":
     "AI를 바꾸셨으므로 중요한 작업 전에 먼저 확인합니다.",
   Change: "변경",
@@ -448,6 +457,11 @@ const korean = {
   "Start listening when Opensky opens": "Opensky를 열 때 듣기 시작",
   "{service} hears you directly while you talk.":
     "말하는 동안 {service}에서 음성을 직접 듣습니다.",
+  "Turn speech into text on {computer}": "{computer}에서 음성을 텍스트로 변환",
+  "The sound is never saved or sent": "소리는 저장하거나 전송하지 않습니다",
+  "Off. ChatGPT hears you directly.": "꺼짐. ChatGPT에서 음성을 직접 듣습니다.",
+  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
+    "이 ChatGPT 모델은 음성을 들을 수 없습니다. 설정 → 음성을 열고 이 컴퓨터에서 음성을 텍스트로 변환하도록 켜세요.",
   "Speech is turned into text on {computer}. The sound is never saved or sent.":
     "음성은 {computer}에서 텍스트로 변환됩니다. 소리는 저장하거나 전송하지 않습니다.",
   "Search {count} languages": "언어 {count}개 검색",
@@ -462,7 +476,6 @@ const korean = {
   "Slower. You approve each step.": "더 느립니다. 단계마다 승인합니다.",
   Never: "안 함",
   "Never asks": "확인하지 않음",
-  "Clicks and typing": "클릭과 입력",
   "Opensky acts without checking with you.": "Opensky가 확인 없이 작업합니다.",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "잘못 클릭하면 전송, 구매 또는 삭제될 수 있습니다. 언제든지 중지할 수 있습니다.",
@@ -497,6 +510,13 @@ const korean = {
     "요청과 함께 {service}(으)로 전송됩니다. 비밀번호는 입력하지 마세요.",
   Save: "저장",
   "Check every day": "매일 확인",
+  "Opensky keeps itself up to date": "Opensky가 스스로 최신 상태를 유지합니다",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "하루에 한 번 GitHub에서 새 버전을 받아 종료할 때 설치합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
+  "This copy can’t update itself. Download the new one.":
+    "이 앱은 스스로 업데이트할 수 없습니다. 새 버전을 다운로드하세요.",
+  "Update automatically": "자동으로 업데이트",
+  "Restart to update": "다시 시작하여 업데이트",
   "Opensky checks for updates": "Opensky가 업데이트를 확인합니다",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
@@ -668,6 +688,7 @@ const korean = {
   "Ask Opensky…": "Opensky에 요청하세요…",
   Command: "명령",
   Settings: "설정",
+  Close: "닫기",
   Stop: "중지",
 
   Model: "모델",
@@ -915,16 +936,23 @@ const simplifiedChinese = {
     "Opensky 目前无法在这台电脑上将此语言转成文字。请改用打字，或选择其他语言。",
   "Your plan has no model that can see the screen yet.":
     "你的套餐中还没有能查看屏幕的模型。",
-  "None of its models can see pictures. Load one that can.":
-    "它的模型都无法查看图片。请加载一个可以看图的模型。",
+  "None of its models can see pictures. Load one that can, or type its name.":
+    "它的模型都看不了图片。请加载一个能看图片的，或输入模型名称。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "无法连接到 {service}。请检查网络连接，然后重试。",
   "This key can’t use that model. Choose another one.":
     "此密钥无法使用该模型。请选择其他模型。",
   "This server needs a key, or didn’t accept the one you entered.":
     "此服务器需要密钥，或未接受你输入的密钥。",
-  "This server didn’t list any models. Load one first.":
-    "此服务器没有列出任何模型。请先加载一个。",
+  "This server didn’t list any models. Load one, or type its name.":
+    "这台服务器没有列出任何模型。请加载一个，或输入模型名称。",
+  "Model name, if it isn’t listed": "没有列出时，输入模型名称",
+  "The server didn’t accept “{name}”. Check the name.":
+    "服务器不接受“{name}”。请检查名称。",
+  "“{name}” didn’t give a usable answer. Check the name, or try another model.":
+    "“{name}”没有给出可用的回答。请检查名称，或换一个模型。",
+  "That model name can’t be used.": "这个模型名称不能使用。",
+  "It answers, but may not see pictures.": "它能回应，但可能看不了图片。",
   "Sees your screen well, and answers quickly.": "能很好地查看屏幕，回答迅速。",
   "Sees your screen well. Billed separately from ChatGPT.":
     "能很好地查看屏幕。与 ChatGPT 分开计费。",
@@ -1068,6 +1096,9 @@ const simplifiedChinese = {
   "Carry on": "继续",
   "You can keep working.": "你可以继续工作。",
   "Opensky asks again": "Opensky 会重新询问",
+  "Opensky asks less now": "Opensky 现在会少问一些",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "只在重要操作前询问你，例如付款或删除。你可以改回逐步批准。",
   "You switched AI, so it checks with you before anything that matters.":
     "你更换了 AI，因此在执行重要操作前会先询问你。",
   Change: "更改",
@@ -1158,6 +1189,11 @@ const simplifiedChinese = {
   "Start listening when Opensky opens": "打开 Opensky 时开始聆听",
   "{service} hears you directly while you talk.":
     "说话时，{service} 会直接听到你的声音。",
+  "Turn speech into text on {computer}": "在{computer}上把语音转成文字",
+  "The sound is never saved or sent": "声音绝不会被保存或发送",
+  "Off. ChatGPT hears you directly.": "已关闭。ChatGPT 会直接听到你的声音。",
+  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
+    "这个 ChatGPT 模型听不到声音。请打开“设置 → 语音”，选择在这台电脑上把语音转成文字。",
   "Speech is turned into text on {computer}. The sound is never saved or sent.":
     "语音在{computer}上转成文字。声音绝不会被保存或发送。",
   "Search {count} languages": "搜索 {count} 种语言",
@@ -1172,7 +1208,6 @@ const simplifiedChinese = {
   "Slower. You approve each step.": "较慢。每一步都由你批准。",
   Never: "从不",
   "Never asks": "从不询问",
-  "Clicks and typing": "点按和输入操作",
   "Opensky acts without checking with you.": "Opensky 会直接操作，不再询问。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "误点可能会发送、购买或删除内容。你仍可随时停止。",
@@ -1205,6 +1240,13 @@ const simplifiedChinese = {
     "会随你的请求发送给 {service}。请勿填写密码。",
   Save: "保存",
   "Check every day": "每天检查",
+  "Opensky keeps itself up to date": "Opensky 会自动保持最新",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "每天从 GitHub 获取一次新版本，并在你退出时安装。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
+  "This copy can’t update itself. Download the new one.":
+    "这个副本无法自行更新。请下载新版本。",
+  "Update automatically": "自动更新",
+  "Restart to update": "重新启动以更新",
   "Opensky checks for updates": "Opensky 会检查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 询问一次是否有新版本。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
@@ -1362,6 +1404,7 @@ const simplifiedChinese = {
   "Ask Opensky…": "问问 Opensky…",
   Command: "指令",
   Settings: "设置",
+  Close: "关闭",
   Stop: "停止",
 
   Model: "模型",
@@ -1459,8 +1502,6 @@ const simplifiedChinese = {
   "You’re running {version}. No newer compatible download is available.":
     "当前版本为 {version}，没有可用的兼容更新。",
   "Opensky {version} is available": "Opensky {version} 已发布",
-  "Review the update or install it later from the tray.":
-    "查看此次更新，或稍后从系统托盘安装。",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "当前版本为 {version}。现在下载更新吗？你可以自行选择重启时间。",
   "Current version {version}. Open the release page to update this installation manually.":
@@ -1675,16 +1716,23 @@ const traditionalChinese = {
     "Opensky 目前無法在這台電腦上將此語言轉成文字。請改用打字，或選擇其他語言。",
   "Your plan has no model that can see the screen yet.":
     "你的方案中還沒有能查看螢幕的模型。",
-  "None of its models can see pictures. Load one that can.":
-    "它的模型都無法查看圖片。請載入一個可以看圖的模型。",
+  "None of its models can see pictures. Load one that can, or type its name.":
+    "它的模型都看不了圖片。請載入一個能看圖片的，或輸入模型名稱。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "無法連接到 {service}。請檢查網路連線，然後重試。",
   "This key can’t use that model. Choose another one.":
     "此金鑰無法使用該模型。請選擇其他模型。",
   "This server needs a key, or didn’t accept the one you entered.":
     "此伺服器需要金鑰，或未接受你輸入的金鑰。",
-  "This server didn’t list any models. Load one first.":
-    "此伺服器沒有列出任何模型。請先載入一個。",
+  "This server didn’t list any models. Load one, or type its name.":
+    "這台伺服器沒有列出任何模型。請載入一個，或輸入模型名稱。",
+  "Model name, if it isn’t listed": "沒有列出時，輸入模型名稱",
+  "The server didn’t accept “{name}”. Check the name.":
+    "伺服器不接受「{name}」。請檢查名稱。",
+  "“{name}” didn’t give a usable answer. Check the name, or try another model.":
+    "「{name}」沒有給出可用的回答。請檢查名稱，或換一個模型。",
+  "That model name can’t be used.": "這個模型名稱不能使用。",
+  "It answers, but may not see pictures.": "它會回應，但可能看不了圖片。",
   "Sees your screen well, and answers quickly.": "能很好地查看螢幕，回答迅速。",
   "Sees your screen well. Billed separately from ChatGPT.":
     "能很好地查看螢幕。與 ChatGPT 分開計費。",
@@ -1828,6 +1876,9 @@ const traditionalChinese = {
   "Carry on": "繼續",
   "You can keep working.": "你可以繼續工作。",
   "Opensky asks again": "Opensky 會重新詢問",
+  "Opensky asks less now": "Opensky 現在會少問一些",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "只在重要操作前詢問你，例如付款或刪除。你可以改回逐步核准。",
   "You switched AI, so it checks with you before anything that matters.":
     "你更換了 AI，因此在執行重要操作前會先詢問你。",
   Change: "更改",
@@ -1918,6 +1969,11 @@ const traditionalChinese = {
   "Start listening when Opensky opens": "開啟 Opensky 時開始聆聽",
   "{service} hears you directly while you talk.":
     "說話時，{service} 會直接聽到你的聲音。",
+  "Turn speech into text on {computer}": "在{computer}上把語音轉成文字",
+  "The sound is never saved or sent": "聲音絕不會被儲存或傳送",
+  "Off. ChatGPT hears you directly.": "已關閉。ChatGPT 會直接聽到你的聲音。",
+  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
+    "這個 ChatGPT 模型聽不到聲音。請開啟「設定 → 語音」，選擇在這台電腦上把語音轉成文字。",
   "Speech is turned into text on {computer}. The sound is never saved or sent.":
     "語音在{computer}上轉成文字。聲音絕不會被儲存或傳送。",
   "Search {count} languages": "搜尋 {count} 種語言",
@@ -1932,7 +1988,6 @@ const traditionalChinese = {
   "Slower. You approve each step.": "較慢。每一步都由你核准。",
   Never: "永不",
   "Never asks": "永不詢問",
-  "Clicks and typing": "點按和輸入操作",
   "Opensky acts without checking with you.": "Opensky 會直接操作，不再詢問。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "誤按可能會傳送、購買或刪除內容。你仍可隨時停止。",
@@ -1966,6 +2021,13 @@ const traditionalChinese = {
     "會隨你的請求傳送給 {service}。請勿填寫密碼。",
   Save: "儲存",
   "Check every day": "每天檢查",
+  "Opensky keeps itself up to date": "Opensky 會自動保持最新",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "每天從 GitHub 取得一次新版本，並在你結束時安裝。GitHub 能看到你的網路位址，但看不到你說了什麼或做了什麼。",
+  "This copy can’t update itself. Download the new one.":
+    "這個副本無法自行更新。請下載新版本。",
+  "Update automatically": "自動更新",
+  "Restart to update": "重新啟動以更新",
   "Opensky checks for updates": "Opensky 會檢查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的網路位址，但看不到你說了什麼或做了什麼。",
@@ -2123,6 +2185,7 @@ const traditionalChinese = {
   "Ask Opensky…": "問問 Opensky…",
   Command: "指令",
   Settings: "設定",
+  Close: "關閉",
   Stop: "停止",
 
   Model: "模型",
@@ -2220,8 +2283,6 @@ const traditionalChinese = {
   "You’re running {version}. No newer compatible download is available.":
     "目前版本為 {version}，沒有可用的相容更新。",
   "Opensky {version} is available": "Opensky {version} 已推出",
-  "Review the update or install it later from the tray.":
-    "查看這次更新，或稍後從系統匣安裝。",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "目前版本為 {version}。要立即下載更新嗎？你可以自行選擇重新啟動的時間。",
   "Current version {version}. Open the release page to update this installation manually.":

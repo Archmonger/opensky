@@ -18,6 +18,7 @@ function loadReview(electron) {
       if (name === "electron") return electron;
       if (name === "node:path") return require("node:path");
       if (name === "./question") return require("../app/controls/question");
+      if (name === "../visibility") return require("../app/visibility");
       throw new Error("Unexpected require: " + name);
     },
     module: { exports: {} },

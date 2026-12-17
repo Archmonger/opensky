@@ -907,19 +907,29 @@ async function show() {
   if (waylandOnly && previous?.error) problem(previous.error.message);
   tellAboutUpdates();
 }
-// The bar stays above other windows, so it would cover GNOME's dialog.
+// The bar stays above other windows, so it would cover the portal's dialog.
+// Dropping the always-on-top level lets the dialog stack over the bar instead
+// of hiding the window: a hide/show cycle flickers for the portal's startup
+// time, and KWin can drop a remapped XWayland toolbar window from management.
+let shareDemoted = false;
 async function share() {
   if (!driver.gnome) return;
   const token = epoch;
-  if (!driver.ready() && bar.isVisible()) {
-    visibility.parked = true;
-    bar.hide();
+  if (!shareDemoted && !driver.ready() && bar.isVisible()) {
+    shareDemoted = true;
+    bar.setAlwaysOnTop(false);
   }
   try {
     await driver.open();
   } finally {
-    // After Stop, the bar may be hidden for the next request instead.
-    if (token === epoch) visibility.restore();
+    // After Stop, the bar may be demoted for the next request instead.
+    if (token === epoch) {
+      if (shareDemoted) {
+        shareDemoted = false;
+        if (!bar.isDestroyed()) bar.setAlwaysOnTop(true);
+      }
+      visibility.restore();
+    }
   }
 }
 // Checking the permission isn't a reason to keep sharing.
@@ -947,8 +957,9 @@ async function release() {
     return;
   }
   if (linux) {
-    bar.hide();
-    bar.showInactive();
+    // Blur instead of a hide/show cycle: unmapping the bar flickers, and
+    // KWin can drop the remapped XWayland toolbar window from management.
+    bar.blur();
     if (driver.gnome) await driver.release();
     return;
   }
